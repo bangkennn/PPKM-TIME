@@ -34,7 +34,7 @@ export async function handleUpdateUser(
 
     // Cek keberadaan user
     const [existing] = await pool.execute<UserRow[]>(
-      "SELECT id, username, name, groups FROM users WHERE id = ? LIMIT 1",
+      "SELECT `id`, `username`, `name`, `groups` FROM `users` WHERE `id` = ? LIMIT 1",
       [id]
     );
 
@@ -64,7 +64,7 @@ export async function handleUpdateUser(
     const cleanEmail = email && email.trim() !== "" ? email.trim() : null;
 
     await pool.execute<ResultSetHeader>(
-      "UPDATE users SET name = ?, email = ?, groups = ?, updated_at = NOW() WHERE id = ?",
+      "UPDATE `users` SET `name` = ?, `email` = ?, `groups` = ?, `updated_at` = NOW() WHERE `id` = ?",
       [name, cleanEmail, groups, id]
     );
 
@@ -99,7 +99,7 @@ export async function handleDeleteUser(
 
     // Cek target user
     const [existing] = await pool.execute<UserRow[]>(
-      "SELECT id, username, name, groups FROM users WHERE id = ? LIMIT 1",
+      "SELECT `id`, `username`, `name`, `groups` FROM `users` WHERE `id` = ? LIMIT 1",
       [id]
     );
 
@@ -143,7 +143,7 @@ export async function handleDeleteUser(
     }
 
     // Hapus dari database
-    await pool.execute<ResultSetHeader>("DELETE FROM users WHERE id = ?", [id]);
+    await pool.execute<ResultSetHeader>("DELETE FROM `users` WHERE `id` = ?", [id]);
 
     return NextResponse.json({
       success: true,

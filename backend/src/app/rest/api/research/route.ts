@@ -46,60 +46,41 @@ export async function handleGetResearch(request: NextRequest) {
     const status = searchParams.get("status")?.trim() || "";
     const stage = searchParams.get("stage")?.trim() || "";
 
-    let sql = `
-      SELECT id, user_id, author_name, team_members, title, scheme, academic_year,
-             duration_months, research_topic, proposal_year, budget, abstract, file_name, file_custom_name,
-             file_kemajuan, luaran_jenis, luaran_target, luaran_keterangan,
-             target_luaran_nama, target_luaran_keterangan,
-             file_akhir, luaran_akhir_jenis, luaran_akhir_realisasi, luaran_akhir_link, luaran_akhir_keterangan,
-             status_tahap1, status_tahap2, status_tahap3, overall_status, created_at, updated_at
-      FROM research_proposals
-      WHERE 1=1
-    `;
+    let sql = "SELECT `id`, `user_id`, `author_name`, `team_members`, `title`, `scheme`, `academic_year`, `duration_months`, `research_topic`, `proposal_year`, `budget`, `abstract`, `file_name`, `file_custom_name`, `file_kemajuan`, `luaran_jenis`, `luaran_target`, `luaran_keterangan`, `target_luaran_nama`, `target_luaran_keterangan`, `file_akhir`, `luaran_akhir_jenis`, `luaran_akhir_realisasi`, `luaran_akhir_link`, `luaran_akhir_keterangan`, `status_tahap1`, `status_tahap2`, `status_tahap3`, `overall_status`, `created_at`, `updated_at` FROM `research_proposals` WHERE 1=1";
     const params: (string | number)[] = [];
 
     // Filter berdasarkan Tahapan
     if (stage === "2") {
-      sql += " AND status_tahap1 = 'approved'";
+      sql += " AND `status_tahap1` = 'approved'";
     } else if (stage === "3") {
-      sql += " AND status_tahap2 = 'approved'";
+      sql += " AND `status_tahap2` = 'approved'";
     }
 
     if (status) {
       if (stage === "2") {
-        sql += " AND status_tahap2 = ?";
+        sql += " AND `status_tahap2` = ?";
       } else if (stage === "3") {
-        sql += " AND status_tahap3 = ?";
+        sql += " AND `status_tahap3` = ?";
       } else {
-        sql += " AND status_tahap1 = ?";
+        sql += " AND `status_tahap1` = ?";
       }
       params.push(status);
     }
 
     if (q) {
-      sql += " AND (title LIKE ? OR author_name LIKE ? OR scheme LIKE ?)";
+      sql += " AND (`title` LIKE ? OR `author_name` LIKE ? OR `scheme` LIKE ?)";
       const wild = `%${q}%`;
       params.push(wild, wild, wild);
     }
 
-    sql += " ORDER BY created_at DESC";
+    sql += " ORDER BY `created_at` DESC";
 
     const [rows] = await pool.execute<ResearchProposalRow[]>(sql, params);
 
     // Summary count komprehensif seluruh tahapan
-    const [countRows] = await pool.execute<RowDataPacket[]>(`
-      SELECT 
-        COUNT(*) as total,
-        SUM(CASE WHEN status_tahap1 = 'approved' THEN 1 ELSE 0 END) as stage1_approved,
-        SUM(CASE WHEN status_tahap1 = 'pending_review' THEN 1 ELSE 0 END) as stage1_pending,
-        SUM(CASE WHEN status_tahap2 = 'approved' THEN 1 ELSE 0 END) as stage2_approved,
-        SUM(CASE WHEN status_tahap2 = 'pending_review' THEN 1 ELSE 0 END) as stage2_pending,
-        SUM(CASE WHEN status_tahap2 = 'in_progress' THEN 1 ELSE 0 END) as stage2_in_progress,
-        SUM(CASE WHEN status_tahap3 = 'approved' THEN 1 ELSE 0 END) as stage3_approved,
-        SUM(CASE WHEN status_tahap3 = 'pending_review' THEN 1 ELSE 0 END) as stage3_pending,
-        SUM(CASE WHEN overall_status = 'completed' THEN 1 ELSE 0 END) as completed_count
-      FROM research_proposals
-    `);
+    const [countRows] = await pool.execute<RowDataPacket[]>(
+      "SELECT COUNT(*) as total, SUM(CASE WHEN `status_tahap1` = 'approved' THEN 1 ELSE 0 END) as stage1_approved, SUM(CASE WHEN `status_tahap1` = 'pending_review' THEN 1 ELSE 0 END) as stage1_pending, SUM(CASE WHEN `status_tahap2` = 'approved' THEN 1 ELSE 0 END) as stage2_approved, SUM(CASE WHEN `status_tahap2` = 'pending_review' THEN 1 ELSE 0 END) as stage2_pending, SUM(CASE WHEN `status_tahap2` = 'in_progress' THEN 1 ELSE 0 END) as stage2_in_progress, SUM(CASE WHEN `status_tahap3` = 'approved' THEN 1 ELSE 0 END) as stage3_approved, SUM(CASE WHEN `status_tahap3` = 'pending_review' THEN 1 ELSE 0 END) as stage3_pending, SUM(CASE WHEN `overall_status` = 'completed' THEN 1 ELSE 0 END) as completed_count FROM `research_proposals`"
+    );
 
     const total = Number(countRows[0]?.total) || 0;
     const stage1Approved = Number(countRows[0]?.stage1_approved) || 0;
@@ -201,9 +182,7 @@ export async function handleCreateResearch(request: NextRequest) {
     const teamMembersJson = teamMembers && teamMembers.length > 0 ? JSON.stringify(teamMembers) : null;
 
     await pool.execute<ResultSetHeader>(
-      `INSERT INTO research_proposals 
-       (id, user_id, author_name, team_members, title, scheme, academic_year, duration_months, research_topic, proposal_year, budget, abstract, file_name, file_custom_name, luaran_jenis, target_luaran_nama, target_luaran_keterangan, status_tahap1, status_tahap2, status_tahap3, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_review', 'locked', 'locked', NOW(), NOW())`,
+      "INSERT INTO `research_proposals` (`id`, `user_id`, `author_name`, `team_members`, `title`, `scheme`, `academic_year`, `duration_months`, `research_topic`, `proposal_year`, `budget`, `abstract`, `file_name`, `file_custom_name`, `luaran_jenis`, `target_luaran_nama`, `target_luaran_keterangan`, `status_tahap1`, `status_tahap2`, `status_tahap3`, `created_at`, `updated_at`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_review', 'locked', 'locked', NOW(), NOW())",
       [
         proposalId,
         userId,

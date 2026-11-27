@@ -21,7 +21,7 @@ export async function handleToggleApproval(
     const stage = searchParams.get("stage")?.trim() || "1";
 
     const [rows] = await pool.execute<ProposalRow[]>(
-      "SELECT id, title, status_tahap1, status_tahap2, status_tahap3, overall_status FROM pkm_proposals WHERE id = ? LIMIT 1",
+      "SELECT `id`, `title`, `status_tahap1`, `status_tahap2`, `status_tahap3`, `overall_status` FROM `pkm_proposals` WHERE `id` = ? LIMIT 1",
       [id]
     );
 
@@ -54,9 +54,7 @@ export async function handleToggleApproval(
       const newStatusTahap3 = isStage2Approved ? "locked" : "in_progress";
 
       await pool.execute<ResultSetHeader>(
-        `UPDATE pkm_proposals 
-         SET status_tahap2 = ?, status_tahap3 = ?, updated_at = NOW() 
-         WHERE id = ?`,
+        "UPDATE `pkm_proposals` SET `status_tahap2` = ?, `status_tahap3` = ?, `updated_at` = NOW() WHERE `id` = ?",
         [newStatusTahap2, newStatusTahap3, id]
       );
 
@@ -90,9 +88,7 @@ export async function handleToggleApproval(
       const newOverallStatus = isStage3Approved ? "in_progress" : "completed";
 
       await pool.execute<ResultSetHeader>(
-        `UPDATE pkm_proposals 
-         SET status_tahap3 = ?, overall_status = ?, updated_at = NOW() 
-         WHERE id = ?`,
+        "UPDATE `pkm_proposals` SET `status_tahap3` = ?, `overall_status` = ?, `updated_at` = NOW() WHERE `id` = ?",
         [newStatusTahap3, newOverallStatus, id]
       );
 
@@ -115,13 +111,7 @@ export async function handleToggleApproval(
     const newStatusTahap2 = isStage1Approved ? "locked" : "in_progress";
 
     await pool.execute<ResultSetHeader>(
-      `UPDATE pkm_proposals 
-       SET status_tahap1 = ?, 
-           status_tahap2 = ?, 
-           status_tahap3 = CASE WHEN ? = 'pending_review' THEN 'locked' ELSE status_tahap3 END,
-           overall_status = CASE WHEN ? = 'pending_review' THEN 'in_progress' ELSE overall_status END,
-           updated_at = NOW() 
-       WHERE id = ?`,
+      "UPDATE `pkm_proposals` SET `status_tahap1` = ?, `status_tahap2` = ?, `status_tahap3` = CASE WHEN ? = 'pending_review' THEN 'locked' ELSE `status_tahap3` END, `overall_status` = CASE WHEN ? = 'pending_review' THEN 'in_progress' ELSE `overall_status` END, `updated_at` = NOW() WHERE `id` = ?",
       [newStatusTahap1, newStatusTahap2, newStatusTahap1, newStatusTahap1, id]
     );
 

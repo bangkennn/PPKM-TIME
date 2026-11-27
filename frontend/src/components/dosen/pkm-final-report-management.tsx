@@ -341,24 +341,6 @@ export function PkmFinalReportManagement() {
                               <span>{hasUploaded ? "Perbarui Akhir" : "Unggah Akhir"}</span>
                             </button>
                           )}
-
-                          {/* Tombol Simulasi Pengesahan LPPM Tahap 3 -> Status Selesai */}
-                          {hasUploaded && (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleApprovalStage3(item)}
-                              disabled={isToggling}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer shadow-2xs ml-1 ${
-                                isCompleted
-                                  ? "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200"
-                                  : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-700/20"
-                              }`}
-                              title="Simulasi pengesahan akhir oleh LPPM"
-                            >
-                              <Sparkles className="w-3 h-3 shrink-0" />
-                              <span>{isCompleted ? "Batal Sahkan" : "Sahkan PKM"}</span>
-                            </button>
-                          )}
                         </div>
                       </td>
                     </tr>

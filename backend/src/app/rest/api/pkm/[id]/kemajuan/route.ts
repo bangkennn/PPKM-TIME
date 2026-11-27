@@ -23,7 +23,7 @@ export async function POST(
     }
 
     const [rows] = await pool.execute<RowDataPacket[]>(
-      `SELECT id, title, status_tahap1, status_tahap2 FROM pkm_proposals WHERE id = ?`,
+      "SELECT `id`, `title`, `status_tahap1`, `status_tahap2` FROM `pkm_proposals` WHERE `id` = ?",
       [id]
     );
 
@@ -48,10 +48,7 @@ export async function POST(
     const { fileKemajuan, luaranJenis, luaranTarget, luaranKeterangan } = validation.data;
 
     await pool.execute<ResultSetHeader>(
-      `UPDATE pkm_proposals
-       SET file_kemajuan = ?, luaran_jenis = ?, luaran_target = ?, luaran_keterangan = ?,
-           status_tahap2 = 'pending_review', updated_at = NOW()
-       WHERE id = ?`,
+      "UPDATE `pkm_proposals` SET `file_kemajuan` = ?, `luaran_jenis` = ?, `luaran_target` = ?, `luaran_keterangan` = ?, `status_tahap2` = 'pending_review', `updated_at` = NOW() WHERE `id` = ?",
       [fileKemajuan, luaranJenis, luaranTarget, luaranKeterangan || null, id]
     );
 

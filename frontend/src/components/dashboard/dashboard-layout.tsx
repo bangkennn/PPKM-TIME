@@ -22,7 +22,8 @@ import {
   FolderOpen,
   FolderDown,
   KeyRound,
-  Lock
+  Lock,
+  FolderArchive
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -339,6 +340,16 @@ export function DashboardLayout({
             items: [{ name: "Dashboard", icon: LayoutGrid, active: title === "Dashboard" }],
           },
           {
+            title: "ARSIP USULAN DOSEN",
+            items: [
+              {
+                name: "Usulan Dosen",
+                icon: FolderArchive,
+                active: pathname === "/admin/usulan-dosen" || title === "Usulan Dosen",
+              },
+            ],
+          },
+          {
             title: "ACCOUNT CENTER",
             items: [
               { 
@@ -405,7 +416,7 @@ export function DashboardLayout({
 
       {/* Left Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 print:hidden ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -675,6 +686,8 @@ export function DashboardLayout({
                             router.push("/admin/account");
                           } else if (item.name === "Template Berkas" && role === "admin") {
                             router.push("/admin/template-berkas");
+                          } else if (item.name === "Usulan Dosen" && role === "admin") {
+                            router.push("/admin/usulan-dosen");
                           } else {
                             toast.info(`Halaman ${item.name} siap dikonfigurasikan pada tahap berikutnya.`);
                           }
@@ -719,9 +732,9 @@ export function DashboardLayout({
       </aside>
 
       {/* Main Content Column */}
-      <div className="flex-1 flex flex-col min-h-screen lg:pl-64">
+      <div className="flex-1 flex flex-col min-h-screen lg:pl-64 print:pl-0 print:min-h-0 print:bg-white">
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 print:hidden">
           <div className="flex items-center gap-3 flex-1">
             {/* Hamburger Button for Mobile */}
             <button
@@ -837,10 +850,10 @@ export function DashboardLayout({
         </header>
 
         {/* Main Body */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 flex flex-col justify-between">
-          <div className="space-y-6">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 print:p-0 print:m-0 flex flex-col justify-between">
+          <div className="space-y-6 print:space-y-4">
             {/* Title & Subtitle */}
-            <div className="space-y-1">
+            <div className="space-y-1 print:hidden">
               <h1 className="text-2xl sm:text-[26px] font-black tracking-tight text-slate-900">
                 {title}
               </h1>
@@ -873,7 +886,7 @@ export function DashboardLayout({
           </div>
 
           {/* Sub-card Footer */}
-          <footer className="mt-8 pt-4 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
+          <footer className="mt-8 pt-4 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2 print:hidden">
             <div>
               © 2026 STMIK TIME - Sistem Penelitian dan Pengabdian Dosen Terpadu. Hak Cipta Dilindungi Undang-Undang.
             </div>

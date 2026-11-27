@@ -57,7 +57,7 @@ export async function handleChangePassword(request: NextRequest) {
 
     // Ambil data pengguna dari database MySQL
     const [rows] = await pool.execute<UserRow[]>(
-      "SELECT id, username, password FROM users WHERE id = ? LIMIT 1",
+      "SELECT `id`, `username`, `password` FROM `users` WHERE `id` = ? LIMIT 1",
       [targetUserId]
     );
 
@@ -101,7 +101,7 @@ export async function handleChangePassword(request: NextRequest) {
 
     // Perbarui kata sandi di tabel users
     await pool.execute(
-      "UPDATE users SET password = ? WHERE id = ?",
+      "UPDATE `users` SET `password` = ? WHERE `id` = ?",
       [hashedNewPassword, targetUserId]
     );
 

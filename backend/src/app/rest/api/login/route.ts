@@ -53,7 +53,7 @@ export async function handleLogin(request: NextRequest) {
 
     // Cari user di database MySQL
     const [rows] = await pool.execute<UserRow[]>(
-      "SELECT id, username, password, name, groups, email FROM users WHERE username = ? LIMIT 1",
+      "SELECT `id`, `username`, `password`, `name`, `groups`, `email` FROM `users` WHERE `username` = ? LIMIT 1",
       [username]
     );
 
@@ -111,6 +111,7 @@ export async function handleLogin(request: NextRequest) {
       { status: 200 }
     );
   } catch (err: unknown) {
+    console.error("[Login API Database Error]:", err);
     const message = err instanceof Error ? err.message : "Terjadi kesalahan internal server";
     return NextResponse.json(
       {

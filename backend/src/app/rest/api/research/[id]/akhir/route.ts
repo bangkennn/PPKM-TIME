@@ -23,7 +23,7 @@ export async function POST(
     }
 
     const [rows] = await pool.execute<RowDataPacket[]>(
-      `SELECT id, title, status_tahap2, status_tahap3 FROM research_proposals WHERE id = ?`,
+      "SELECT `id`, `title`, `status_tahap2`, `status_tahap3` FROM `research_proposals` WHERE `id` = ?",
       [id]
     );
 
@@ -54,11 +54,7 @@ export async function POST(
     } = validation.data;
 
     await pool.execute<ResultSetHeader>(
-      `UPDATE research_proposals
-       SET file_akhir = ?, luaran_akhir_jenis = ?, luaran_akhir_realisasi = ?,
-           luaran_akhir_link = ?, luaran_akhir_keterangan = ?,
-           status_tahap3 = 'pending_review', updated_at = NOW()
-       WHERE id = ?`,
+      "UPDATE `research_proposals` SET `file_akhir` = ?, `luaran_akhir_jenis` = ?, `luaran_akhir_realisasi` = ?, `luaran_akhir_link` = ?, `luaran_akhir_keterangan` = ?, `status_tahap3` = 'pending_review', `updated_at` = NOW() WHERE `id` = ?",
       [
         fileAkhir,
         luaranAkhirJenis,

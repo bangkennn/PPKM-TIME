@@ -10,7 +10,7 @@ export async function GET(
   try {
     const { id } = await params;
     const [rows] = await pool.execute<RowDataPacket[]>(
-      `SELECT * FROM pkm_proposals WHERE id = ?`,
+      "SELECT * FROM `pkm_proposals` WHERE `id` = ?",
       [id]
     );
 
@@ -54,7 +54,7 @@ export async function PUT(
     }
 
     const [existing] = await pool.execute<RowDataPacket[]>(
-      `SELECT id, status_tahap1, title FROM pkm_proposals WHERE id = ?`,
+      "SELECT `id`, `status_tahap1`, `title` FROM `pkm_proposals` WHERE `id` = ?",
       [id]
     );
 
@@ -104,24 +104,7 @@ export async function PUT(
     const teamMembersJson = teamMembers && teamMembers.length > 0 ? JSON.stringify(teamMembers) : null;
 
     await pool.execute<ResultSetHeader>(
-      `UPDATE pkm_proposals
-       SET title = ?,
-           scheme = ?,
-           academic_year = ?,
-           proposal_year = ?,
-           duration_months = ?,
-           pkm_topic = ?,
-           budget = ?,
-           team_members = ?,
-           luaran_jenis = ?,
-           target_luaran_nama = ?,
-           target_luaran_keterangan = ?,
-           abstract = ?,
-           file_name = COALESCE(?, file_name),
-           file_custom_name = COALESCE(?, file_custom_name),
-           author_name = COALESCE(?, author_name),
-           updated_at = NOW()
-       WHERE id = ?`,
+      "UPDATE `pkm_proposals` SET `title` = ?, `scheme` = ?, `academic_year` = ?, `proposal_year` = ?, `duration_months` = ?, `pkm_topic` = ?, `budget` = ?, `team_members` = ?, `luaran_jenis` = ?, `target_luaran_nama` = ?, `target_luaran_keterangan` = ?, `abstract` = ?, `file_name` = COALESCE(?, `file_name`), `file_custom_name` = COALESCE(?, `file_custom_name`), `author_name` = COALESCE(?, `author_name`), `updated_at` = NOW() WHERE `id` = ?",
       [
         title,
         scheme,
@@ -163,7 +146,7 @@ export async function DELETE(
     const { id } = await params;
 
     const [existing] = await pool.execute<RowDataPacket[]>(
-      `SELECT id, status_tahap1, title FROM pkm_proposals WHERE id = ?`,
+      "SELECT `id`, `status_tahap1`, `title` FROM `pkm_proposals` WHERE `id` = ?",
       [id]
     );
 
@@ -186,7 +169,7 @@ export async function DELETE(
     }
 
     await pool.execute<ResultSetHeader>(
-      `DELETE FROM pkm_proposals WHERE id = ?`,
+      "DELETE FROM `pkm_proposals` WHERE `id` = ?",
       [id]
     );
 

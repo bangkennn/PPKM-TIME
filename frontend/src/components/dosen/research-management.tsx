@@ -430,22 +430,6 @@ export function ResearchManagement() {
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-
-                          {/* Tombol Cepat Simulasi Toggle Approval LPPM Tahap 1 */}
-                          <button
-                            type="button"
-                            onClick={() => handleToggleApproval(item)}
-                            disabled={isToggling}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer shadow-2xs ml-1 ${
-                              isStage1Approved
-                                ? "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200"
-                                : "bg-emerald-600 text-white hover:bg-emerald-700"
-                            }`}
-                            title="Simulasi persetujuan pihak LPPM untuk Tahap 1"
-                          >
-                            <Sparkles className="w-3 h-3 shrink-0" />
-                            <span>{isStage1Approved ? "Batal Approve" : "Approve LPPM"}</span>
-                          </button>
                         </div>
                       </td>
                     </tr>

@@ -52,25 +52,25 @@ export async function GET(request: NextRequest) {
     const params: (string | number)[] = [];
 
     if (category) {
-      conditions.push("category = ?");
+      conditions.push("`category` = ?");
       params.push(category);
     }
 
     if (search) {
-      conditions.push("(title LIKE ? OR description LIKE ?)");
+      conditions.push("(`title` LIKE ? OR `description` LIKE ?)");
       params.push(`%${search}%`, `%${search}%`);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
     // 1. Get total count
-    const countSql = `SELECT COUNT(*) as total FROM ppkm_entries ${whereClause}`;
+    const countSql = `SELECT COUNT(*) as total FROM \`ppkm_entries\` ${whereClause}`;
     const [countResult] = await pool.execute<CountRow[]>(countSql, params);
     const total = countResult[0]?.total || 0;
 
     // 2. Get paginated rows
     // In mysql2 execute, LIMIT and OFFSET can be directly embedded as integers to avoid driver strict typing mismatch
-    const dataSql = `SELECT * FROM ppkm_entries ${whereClause} ORDER BY created_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`;
+    const dataSql = `SELECT * FROM \`ppkm_entries\` ${whereClause} ORDER BY \`created_at\` DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`;
     const [rows] = await pool.execute<PPKMRow[]>(dataSql, params);
 
     return NextResponse.json({
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
     const id = crypto.randomUUID();
 
     const insertSql = `
-      INSERT INTO ppkm_entries (id, title, category, duration_minutes, description, student_id, date)
+      INSERT INTO \`ppkm_entries\` (\`id\`, \`title\`, \`category\`, \`duration_minutes\`, \`description\`, \`student_id\`, \`date\`)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `;
 
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
 
     // Ambil data yang baru dibuat
     const [createdRows] = await pool.execute<PPKMRow[]>(
-      "SELECT * FROM ppkm_entries WHERE id = ?",
+      "SELECT * FROM `ppkm_entries` WHERE `id` = ?",
       [id]
     );
 

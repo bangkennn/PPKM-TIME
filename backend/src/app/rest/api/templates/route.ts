@@ -27,35 +27,27 @@ export async function handleGetTemplates(request: NextRequest) {
     const category = searchParams.get("category")?.trim().toLowerCase();
     const q = searchParams.get("q")?.trim();
 
-    let sql = `
-      SELECT id, title, category, description, filename, file_size, version, created_at, updated_at
-      FROM \`document_templates\`
-      WHERE 1=1
-    `;
+    let sql = "SELECT `id`, `title`, `category`, `description`, `filename`, `file_size`, `version`, `created_at`, `updated_at` FROM `document_templates` WHERE 1=1";
     const params: unknown[] = [];
 
     if (category && (category === "proposal" || category === "laporan")) {
-      sql += ` AND category = ?`;
+      sql += " AND `category` = ?";
       params.push(category);
     }
 
     if (q) {
-      sql += ` AND (title LIKE ? OR description LIKE ? OR filename LIKE ?)`;
+      sql += " AND (`title` LIKE ? OR `description` LIKE ? OR `filename` LIKE ?)";
       params.push(`%${q}%`, `%${q}%`, `%${q}%`);
     }
 
-    sql += ` ORDER BY created_at DESC`;
+    sql += " ORDER BY `created_at` DESC";
 
     const [rows] = await pool.query<TemplateRow[]>(sql, params);
 
     // Summary calculation
-    const [summaryRows] = await pool.query<RowDataPacket[]>(`
-      SELECT 
-        COUNT(*) AS total,
-        SUM(CASE WHEN category = 'proposal' THEN 1 ELSE 0 END) AS proposal_count,
-        SUM(CASE WHEN category = 'laporan' THEN 1 ELSE 0 END) AS laporan_count
-      FROM \`document_templates\`
-    `);
+    const [summaryRows] = await pool.query<RowDataPacket[]>(
+      "SELECT COUNT(*) AS total, SUM(CASE WHEN `category` = 'proposal' THEN 1 ELSE 0 END) AS proposal_count, SUM(CASE WHEN `category` = 'laporan' THEN 1 ELSE 0 END) AS laporan_count FROM `document_templates`"
+    );
 
     const s = summaryRows[0] || {};
 
@@ -127,9 +119,7 @@ export async function handlePostTemplate(request: NextRequest) {
     }
 
     await pool.query<ResultSetHeader>(
-      `INSERT INTO \`document_templates\` 
-       (id, title, category, description, filename, file_size, file_data, version) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      "INSERT INTO `document_templates` (`id`, `title`, `category`, `description`, `filename`, `file_size`, `file_data`, `version`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       [
         id,
         title.trim(),
@@ -143,8 +133,7 @@ export async function handlePostTemplate(request: NextRequest) {
     );
 
     const [createdRows] = await pool.query<TemplateRow[]>(
-      `SELECT id, title, category, description, filename, file_size, version, created_at, updated_at
-       FROM \`document_templates\` WHERE id = ?`,
+      "SELECT `id`, `title`, `category`, `description`, `filename`, `file_size`, `version`, `created_at`, `updated_at` FROM `document_templates` WHERE `id` = ?",
       [id]
     );
 

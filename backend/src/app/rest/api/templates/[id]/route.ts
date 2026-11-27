@@ -26,7 +26,7 @@ export async function handleGetTemplateDetail(
   try {
     const { id } = await params;
     const [rows] = await pool.query<TemplateDetailRow[]>(
-      `SELECT * FROM \`document_templates\` WHERE id = ? LIMIT 1`,
+      "SELECT * FROM `document_templates` WHERE `id` = ? LIMIT 1",
       [id]
     );
 
@@ -75,7 +75,7 @@ export async function handleDeleteTemplate(
     const { id } = await params;
 
     const [check] = await pool.query<RowDataPacket[]>(
-      `SELECT id, title, filename FROM \`document_templates\` WHERE id = ? LIMIT 1`,
+      "SELECT `id`, `title`, `filename` FROM `document_templates` WHERE `id` = ? LIMIT 1",
       [id]
     );
 
@@ -97,7 +97,7 @@ export async function handleDeleteTemplate(
     }
 
     await pool.query<ResultSetHeader>(
-      `DELETE FROM \`document_templates\` WHERE id = ?`,
+      "DELETE FROM `document_templates` WHERE `id` = ?",
       [id]
     );
 

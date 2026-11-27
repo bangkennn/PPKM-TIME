@@ -33,7 +33,7 @@ export async function handleResetPassword(
 
     // Cek keberadaan akun
     const [existing] = await pool.execute<UserRow[]>(
-      "SELECT id, username, name FROM users WHERE id = ? LIMIT 1",
+      "SELECT `id`, `username`, `name` FROM `users` WHERE `id` = ? LIMIT 1",
       [id]
     );
 
@@ -54,7 +54,7 @@ export async function handleResetPassword(
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
     await pool.execute<ResultSetHeader>(
-      "UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?",
+      "UPDATE `users` SET `password` = ?, `updated_at` = NOW() WHERE `id` = ?",
       [hashedPassword, id]
     );
 

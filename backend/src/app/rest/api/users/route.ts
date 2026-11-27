@@ -29,37 +29,28 @@ export async function handleGetUsers(request: NextRequest) {
     const group = searchParams.get("group")?.trim() || "";
 
     // Bangun SQL dinamis secara aman dengan parameterized query
-    let sql = `
-      SELECT id, username, name, groups, email, created_at, updated_at
-      FROM users
-      WHERE 1=1
-    `;
+    let sql = "SELECT `id`, `username`, `name`, `groups`, `email`, `created_at`, `updated_at` FROM `users` WHERE 1=1";
     const params: (string | number)[] = [];
 
     if (group && ["dosen", "lpmi", "admin"].includes(group)) {
-      sql += " AND groups = ?";
+      sql += " AND `groups` = ?";
       params.push(group);
     }
 
     if (q) {
-      sql += " AND (name LIKE ? OR username LIKE ? OR email LIKE ?)";
+      sql += " AND (`name` LIKE ? OR `username` LIKE ? OR `email` LIKE ?)";
       const wild = `%${q}%`;
       params.push(wild, wild, wild);
     }
 
-    sql += " ORDER BY created_at DESC";
+    sql += " ORDER BY `created_at` DESC";
 
     const [users] = await pool.execute<SafeUserRow[]>(sql, params);
 
     // Ambil statistik ringkas grup
-    const [countRows] = await pool.execute<CountRow[]>(`
-      SELECT 
-        COUNT(*) as total,
-        SUM(CASE WHEN groups = 'dosen' THEN 1 ELSE 0 END) as dosen_count,
-        SUM(CASE WHEN groups = 'lpmi' THEN 1 ELSE 0 END) as lpmi_count,
-        SUM(CASE WHEN groups = 'admin' THEN 1 ELSE 0 END) as admin_count
-      FROM users
-    `);
+    const [countRows] = await pool.execute<CountRow[]>(
+      "SELECT COUNT(*) as total, SUM(CASE WHEN `groups` = 'dosen' THEN 1 ELSE 0 END) as dosen_count, SUM(CASE WHEN `groups` = 'lpmi' THEN 1 ELSE 0 END) as lpmi_count, SUM(CASE WHEN `groups` = 'admin' THEN 1 ELSE 0 END) as admin_count FROM `users`"
+    );
 
     const summary = countRows[0] || {
       total: users.length,
@@ -109,7 +100,7 @@ export async function handleCreateUser(request: NextRequest) {
 
     // 1. Cek apakah username sudah terdaftar
     const [existingUsers] = await pool.execute<RowDataPacket[]>(
-      "SELECT id FROM users WHERE username = ? LIMIT 1",
+      "SELECT `id` FROM `users` WHERE `username` = ? LIMIT 1",
       [username]
     );
 
@@ -131,8 +122,7 @@ export async function handleCreateUser(request: NextRequest) {
 
     // 3. Simpan ke basis data MySQL
     await pool.execute<ResultSetHeader>(
-      `INSERT INTO users (id, username, password, name, groups, email, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+      "INSERT INTO `users` (`id`, `username`, `password`, `name`, `groups`, `email`, `created_at`, `updated_at`) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())",
       [userId, username, hashedPassword, name, groups, cleanEmail]
     );
 

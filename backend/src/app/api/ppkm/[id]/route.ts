@@ -31,7 +31,7 @@ export async function GET(
     const { id } = await context.params;
 
     const [rows] = await pool.execute<PPKMRow[]>(
-      "SELECT * FROM ppkm_entries WHERE id = ? LIMIT 1",
+      "SELECT * FROM `ppkm_entries` WHERE `id` = ? LIMIT 1",
       [id]
     );
 
@@ -79,9 +79,9 @@ export async function PUT(
     const { title, category, durationMinutes, description, studentId, date } = validation.data;
 
     const updateSql = `
-      UPDATE ppkm_entries
-      SET title = ?, category = ?, duration_minutes = ?, description = ?, student_id = ?, date = ?
-      WHERE id = ?
+      UPDATE \`ppkm_entries\`
+      SET \`title\` = ?, \`category\` = ?, \`duration_minutes\` = ?, \`description\` = ?, \`student_id\` = ?, \`date\` = ?
+      WHERE \`id\` = ?
     `;
 
     const [result] = await pool.execute<ResultSetHeader>(updateSql, [
@@ -102,7 +102,7 @@ export async function PUT(
     }
 
     const [updatedRows] = await pool.execute<PPKMRow[]>(
-      "SELECT * FROM ppkm_entries WHERE id = ?",
+      "SELECT * FROM `ppkm_entries` WHERE `id` = ?",
       [id]
     );
 
@@ -146,27 +146,27 @@ export async function PATCH(
 
     const data = validation.data;
     if (data.title !== undefined) {
-      fields.push("title = ?");
+      fields.push("`title` = ?");
       values.push(data.title);
     }
     if (data.category !== undefined) {
-      fields.push("category = ?");
+      fields.push("`category` = ?");
       values.push(data.category);
     }
     if (data.durationMinutes !== undefined) {
-      fields.push("duration_minutes = ?");
+      fields.push("`duration_minutes` = ?");
       values.push(data.durationMinutes);
     }
     if (data.description !== undefined) {
-      fields.push("description = ?");
+      fields.push("`description` = ?");
       values.push(data.description);
     }
     if (data.studentId !== undefined) {
-      fields.push("student_id = ?");
+      fields.push("`student_id` = ?");
       values.push(data.studentId);
     }
     if (data.date !== undefined) {
-      fields.push("date = ?");
+      fields.push("`date` = ?");
       values.push(data.date ? new Date(data.date) : new Date());
     }
 
@@ -178,7 +178,7 @@ export async function PATCH(
     }
 
     values.push(id);
-    const updateSql = `UPDATE ppkm_entries SET ${fields.join(", ")} WHERE id = ?`;
+    const updateSql = `UPDATE \`ppkm_entries\` SET ${fields.join(", ")} WHERE \`id\` = ?`;
 
     const [result] = await pool.execute<ResultSetHeader>(updateSql, values);
 
@@ -190,7 +190,7 @@ export async function PATCH(
     }
 
     const [updatedRows] = await pool.execute<PPKMRow[]>(
-      "SELECT * FROM ppkm_entries WHERE id = ?",
+      "SELECT * FROM `ppkm_entries` WHERE `id` = ?",
       [id]
     );
 
@@ -217,7 +217,7 @@ export async function DELETE(
     const { id } = await context.params;
 
     const [result] = await pool.execute<ResultSetHeader>(
-      "DELETE FROM ppkm_entries WHERE id = ?",
+      "DELETE FROM `ppkm_entries` WHERE `id` = ?",
       [id]
     );
 

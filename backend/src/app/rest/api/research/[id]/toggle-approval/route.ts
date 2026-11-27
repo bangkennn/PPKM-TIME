@@ -21,7 +21,7 @@ export async function handleToggleApproval(
     const stage = searchParams.get("stage")?.trim() || "1";
 
     const [rows] = await pool.execute<ProposalRow[]>(
-      "SELECT id, title, status_tahap1, status_tahap2, status_tahap3, overall_status FROM research_proposals WHERE id = ? LIMIT 1",
+      "SELECT `id`, `title`, `status_tahap1`, `status_tahap2`, `status_tahap3`, `overall_status` FROM `research_proposals` WHERE `id` = ? LIMIT 1",
       [id]
     );
 
@@ -54,9 +54,7 @@ export async function handleToggleApproval(
       const newStatusTahap3 = isStage2Approved ? "locked" : "in_progress";
 
       await pool.execute<ResultSetHeader>(
-        `UPDATE research_proposals 
-         SET status_tahap2 = ?, status_tahap3 = ?, updated_at = NOW() 
-         WHERE id = ?`,
+        "UPDATE `research_proposals` SET `status_tahap2` = ?, `status_tahap3` = ?, `updated_at` = NOW() WHERE `id` = ?",
         [newStatusTahap2, newStatusTahap3, id]
       );
 
@@ -90,9 +88,7 @@ export async function handleToggleApproval(
       const newOverallStatus = isStage3Approved ? "in_progress" : "completed";
 
       await pool.execute<ResultSetHeader>(
-        `UPDATE research_proposals 
-         SET status_tahap3 = ?, overall_status = ?, updated_at = NOW() 
-         WHERE id = ?`,
+        "UPDATE `research_proposals` SET `status_tahap3` = ?, `overall_status` = ?, `updated_at` = NOW() WHERE `id` = ?",
         [newStatusTahap3, newOverallStatus, id]
       );
 
@@ -117,9 +113,7 @@ export async function handleToggleApproval(
     const newOverallStatus = isCurrentlyApproved ? "in_progress" : current.overall_status;
 
     await pool.execute<ResultSetHeader>(
-      `UPDATE research_proposals 
-       SET status_tahap1 = ?, status_tahap2 = ?, status_tahap3 = ?, overall_status = ?, updated_at = NOW() 
-       WHERE id = ?`,
+      "UPDATE `research_proposals` SET `status_tahap1` = ?, `status_tahap2` = ?, `status_tahap3` = ?, `overall_status` = ?, `updated_at` = NOW() WHERE `id` = ?",
       [newStatusTahap1, newStatusTahap2, newStatusTahap3, newOverallStatus, id]
     );
 
