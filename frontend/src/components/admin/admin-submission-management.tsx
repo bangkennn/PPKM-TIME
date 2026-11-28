@@ -468,6 +468,10 @@ export function AdminSubmissionManagement() {
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
                             <Award className="w-3 h-3" /> Selesai (Tahap 3)
                           </span>
+                        ) : item.status_tahap2 === "approved" ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                            <ShieldCheck className="w-3 h-3" /> Lolos Tahap 2
+                          </span>
                         ) : item.status_tahap1 === "approved" ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200/60">
                             <ShieldCheck className="w-3 h-3" /> Lolos Tahap 1

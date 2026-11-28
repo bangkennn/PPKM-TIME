@@ -22,6 +22,8 @@ import {
   Loader2,
   Printer,
   Sparkles,
+  RotateCcw,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -175,6 +177,69 @@ export function AdminSubmissionDetailView() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     toast.success(`Berkas '${cleanName}' berhasil diunduh.`);
+  };
+
+  const [isUpdatingStage, setIsUpdatingStage] = useState<string | null>(null);
+
+  const handleToggleApproval = async (stageNum: "1" | "2" | "3") => {
+    if (!item || !id) return;
+
+    setIsUpdatingStage(stageNum);
+    try {
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("sipandu_token") || localStorage.getItem("sikemas_token")
+          : null;
+
+      const baseEndpoint = type === "pkm" ? `/resr/api/pkm/${id}` : `/resr/api/research/${id}`;
+      const res = await fetch(`${baseEndpoint}/toggle-approval?stage=${stageNum}`, {
+        method: "PATCH",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        toast.error(data.error || `Gagal memperbarui status persetujuan Tahap ${stageNum}`);
+        return;
+      }
+
+      toast.success(data.message || `Status persetujuan Tahap ${stageNum} berhasil diperbarui.`);
+
+      setItem((prev) => {
+        if (!prev) return null;
+        if (stageNum === "1") {
+          const isNowApproved = prev.status_tahap1 !== "approved";
+          return {
+            ...prev,
+            status_tahap1: isNowApproved ? "approved" : "pending_review",
+            status_tahap2: isNowApproved ? "in_progress" : "locked",
+          };
+        } else if (stageNum === "2") {
+          const isNowApproved = prev.status_tahap2 !== "approved";
+          return {
+            ...prev,
+            status_tahap2: isNowApproved ? "approved" : "pending_review",
+            status_tahap3: isNowApproved ? "in_progress" : "locked",
+          };
+        } else if (stageNum === "3") {
+          const isNowApproved = prev.status_tahap3 !== "approved";
+          return {
+            ...prev,
+            status_tahap3: isNowApproved ? "approved" : "pending_review",
+            overall_status: isNowApproved ? "completed" : "in_progress",
+          };
+        }
+        return prev;
+      });
+    } catch (err) {
+      console.error(`Gagal toggle approval Tahap ${stageNum}:`, err);
+      toast.error("Terjadi kendala jaringan saat memperbarui status persetujuan.");
+    } finally {
+      setIsUpdatingStage(null);
+    }
   };
 
   if (isLoading) {
@@ -555,10 +620,20 @@ export function AdminSubmissionDetailView() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-emerald-100 text-emerald-800 print:bg-white print:text-black print:border print:border-slate-400">
-                  Terunggah
-                </span>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {/* Status Badge Tahap 1 */}
+                {item.status_tahap1 === "approved" ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200/80 print:bg-white print:text-black print:border-slate-400">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 print:hidden" />
+                    <span>Disetujui LPPM</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 print:bg-white print:text-black print:border-slate-400">
+                    <Clock className="w-3.5 h-3.5 text-amber-600 print:hidden" />
+                    <span>Menunggu Review LPPM</span>
+                  </span>
+                )}
+
                 <button
                   type="button"
                   onClick={() =>
@@ -572,6 +647,30 @@ export function AdminSubmissionDetailView() {
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Unduh Berkas</span>
+                </button>
+
+                {/* Tombol Aksi Approval Admin Tahap 1 */}
+                <button
+                  type="button"
+                  disabled={isUpdatingStage === "1"}
+                  onClick={() => handleToggleApproval("1")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer print:hidden ${
+                    item.status_tahap1 === "approved"
+                      ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300"
+                      : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                  }`}
+                  title={item.status_tahap1 === "approved" ? "Batalkan persetujuan Tahap 1" : "Setujui usulan proposal ini"}
+                >
+                  {isUpdatingStage === "1" ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : item.status_tahap1 === "approved" ? (
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  ) : (
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {item.status_tahap1 === "approved" ? "Batal Setuju" : "Setujui Tahap 1"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -593,11 +692,31 @@ export function AdminSubmissionDetailView() {
                 </div>
               </div>
 
-              {item.file_kemajuan ? (
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-emerald-100 text-emerald-800 print:bg-white print:text-black print:border print:border-slate-400">
-                    Terunggah
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {/* Status Badge Tahap 2 */}
+                {item.status_tahap1 !== "approved" ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-medium bg-slate-100 text-slate-500 border border-slate-200 print:bg-white print:text-slate-500">
+                    <Lock className="w-3.5 h-3.5 print:hidden" />
+                    <span>Terkunci (Tahap 1 Belum Lolos)</span>
                   </span>
+                ) : item.status_tahap2 === "approved" ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200/80 print:bg-white print:text-black print:border-slate-400">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 print:hidden" />
+                    <span>Disetujui LPPM</span>
+                  </span>
+                ) : item.file_kemajuan ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 print:bg-white print:text-black print:border-slate-400">
+                    <Clock className="w-3.5 h-3.5 text-amber-600 print:hidden" />
+                    <span>Menunggu Review LPPM</span>
+                  </span>
+                ) : (
+                  <span className="px-3 py-1 rounded-full text-[11px] print:text-[9pt] font-semibold bg-slate-200 text-slate-600 print:bg-white print:text-slate-600 print:border print:border-slate-300 shrink-0">
+                    Belum Ada Berkas
+                  </span>
+                )}
+
+                {/* Tombol Unduh Berkas Tahap 2 */}
+                {item.file_kemajuan && (
                   <button
                     type="button"
                     onClick={() =>
@@ -609,12 +728,42 @@ export function AdminSubmissionDetailView() {
                     <Download className="w-3.5 h-3.5" />
                     <span>Unduh Berkas</span>
                   </button>
-                </div>
-              ) : (
-                <span className="px-3 py-1 rounded-full text-[11px] print:text-[9pt] font-semibold bg-slate-200 text-slate-600 print:bg-white print:text-slate-600 print:border print:border-slate-300 shrink-0">
-                  Belum Ada
-                </span>
-              )}
+                )}
+
+                {/* Tombol Aksi Approval Admin Tahap 2 */}
+                {item.status_tahap1 === "approved" && (
+                  <button
+                    type="button"
+                    disabled={isUpdatingStage === "2" || !item.file_kemajuan}
+                    onClick={() => handleToggleApproval("2")}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer print:hidden ${
+                      !item.file_kemajuan
+                        ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+                        : item.status_tahap2 === "approved"
+                        ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300"
+                        : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                    }`}
+                    title={
+                      !item.file_kemajuan
+                        ? "Dosen belum mengunggah laporan kemajuan"
+                        : item.status_tahap2 === "approved"
+                        ? "Batalkan persetujuan Tahap 2"
+                        : "Setujui laporan kemajuan ini"
+                    }
+                  >
+                    {isUpdatingStage === "2" ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : item.status_tahap2 === "approved" ? (
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {item.status_tahap2 === "approved" ? "Batal Setuju" : "Setujui Tahap 2"}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Tahap 3: Akhir */}
@@ -634,11 +783,31 @@ export function AdminSubmissionDetailView() {
                 </div>
               </div>
 
-              {item.file_akhir ? (
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-emerald-100 text-emerald-800 print:bg-white print:text-black print:border print:border-slate-400">
-                    Terunggah
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {/* Status Badge Tahap 3 */}
+                {item.status_tahap2 !== "approved" ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-medium bg-slate-100 text-slate-500 border border-slate-200 print:bg-white print:text-slate-500">
+                    <Lock className="w-3.5 h-3.5 print:hidden" />
+                    <span>Terkunci (Tahap 2 Belum Lolos)</span>
                   </span>
+                ) : item.status_tahap3 === "approved" ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200/80 print:bg-white print:text-black print:border-slate-400">
+                    <Award className="w-3.5 h-3.5 text-emerald-600 print:hidden" />
+                    <span>Disetujui LPPM (Selesai)</span>
+                  </span>
+                ) : item.file_akhir ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] print:text-[9pt] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 print:bg-white print:text-black print:border-slate-400">
+                    <Clock className="w-3.5 h-3.5 text-amber-600 print:hidden" />
+                    <span>Menunggu Review LPPM</span>
+                  </span>
+                ) : (
+                  <span className="px-3 py-1 rounded-full text-[11px] print:text-[9pt] font-semibold bg-slate-200 text-slate-600 print:bg-white print:text-slate-600 print:border print:border-slate-300 shrink-0">
+                    Belum Ada Berkas
+                  </span>
+                )}
+
+                {/* Tombol Unduh Berkas Tahap 3 */}
+                {item.file_akhir && (
                   <button
                     type="button"
                     onClick={() =>
@@ -650,12 +819,42 @@ export function AdminSubmissionDetailView() {
                     <Download className="w-3.5 h-3.5" />
                     <span>Unduh Berkas</span>
                   </button>
-                </div>
-              ) : (
-                <span className="px-3 py-1 rounded-full text-[11px] print:text-[9pt] font-semibold bg-slate-200 text-slate-600 print:bg-white print:text-slate-600 print:border print:border-slate-300 shrink-0">
-                  Belum Ada
-                </span>
-              )}
+                )}
+
+                {/* Tombol Aksi Approval Admin Tahap 3 */}
+                {item.status_tahap2 === "approved" && (
+                  <button
+                    type="button"
+                    disabled={isUpdatingStage === "3" || !item.file_akhir}
+                    onClick={() => handleToggleApproval("3")}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer print:hidden ${
+                      !item.file_akhir
+                        ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+                        : item.status_tahap3 === "approved"
+                        ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300"
+                        : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                    }`}
+                    title={
+                      !item.file_akhir
+                        ? "Dosen belum mengunggah laporan akhir"
+                        : item.status_tahap3 === "approved"
+                        ? "Batalkan persetujuan Tahap 3"
+                        : "Setujui laporan akhir dan sahkan kegiatan selesai"
+                    }
+                  >
+                    {isUpdatingStage === "3" ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : item.status_tahap3 === "approved" ? (
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {item.status_tahap3 === "approved" ? "Batal Setuju" : "Setujui Tahap 3"}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
